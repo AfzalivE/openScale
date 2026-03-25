@@ -17,14 +17,14 @@ package com.health.openscale.core.bluetooth.scales
 import com.health.openscale.R
 import com.health.openscale.core.bluetooth.data.ScaleMeasurement
 import com.health.openscale.core.bluetooth.data.ScaleUser
-import com.health.openscale.core.bluetooth.libs.EtekcityLib
+import com.health.openscale.core.bluetooth.libs.SenheBodyCompositionLib
 import com.health.openscale.core.service.ScannedDeviceInfo
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
 /**
- * HB Body Fat / ChipseaTechn_* handler.
+ * HB Body Fat handler.
  *
  * The device uses the same FFF0/FFF1/FFF2 UUID trio as a few other scales, but the
  * wire format is different:
@@ -37,7 +37,7 @@ import java.util.UUID
  * - 0x11: notifications carry raw impedance
  *
  * The scale publishes raw weight and impedance only. Body-composition values are derived
- * app-side from the captured impedance, mirroring other openScale handlers.
+ * app-side from the Senhe/Vitafit model bundled by the companion app.
  */
 class HBBodyFatHandler : ScaleDeviceHandler() {
 
@@ -183,7 +183,7 @@ class HBBodyFatHandler : ScaleDeviceHandler() {
         }
 
         val impedance = u16be(payload, payload.size - 2)
-        if (impedance !in 1..3999) {
+        if (impedance !in SenheBodyCompositionLib.MIN_IMPEDANCE_OHM..SenheBodyCompositionLib.MAX_IMPEDANCE_OHM) {
             logW("HB Body Fat impedance out of range: $impedance")
             return
         }
@@ -209,22 +209,29 @@ class HBBodyFatHandler : ScaleDeviceHandler() {
             this.weight = weight
         }
 
-        if (!weightOnly && impedance != null && impedance in 1..3999) {
+        if (!weightOnly &&
+            impedance != null &&
+            impedance in SenheBodyCompositionLib.MIN_IMPEDANCE_OHM..SenheBodyCompositionLib.MAX_IMPEDANCE_OHM
+        ) {
             measurement.impedance = impedance.toDouble()
 
-            val lib = EtekcityLib(
+            val lib = SenheBodyCompositionLib(
                 gender = user.gender,
                 age = user.age,
-                weightKg = weight.toDouble(),
-                heightM = user.bodyHeight / 100.0,
-                impedance = impedance.toDouble()
+                activityLevel = user.activityLevel,
+                weightKg = weight,
+                heightCm = user.bodyHeight,
+                impedanceOhm = impedance.toFloat()
             )
-            measurement.fat = lib.bodyFatPercentage.toFloat()
-            measurement.water = lib.water.toFloat()
-            measurement.muscle = lib.skeletalMusclePercentage.toFloat()
-            measurement.visceralFat = lib.visceralFat.toFloat()
-            measurement.bone = lib.boneMass.toFloat()
-            measurement.bmr = lib.basalMetabolicRate.toFloat()
+            if (lib.isBodyCompositionSupported) {
+                measurement.fat = lib.fatPercentage
+                measurement.water = lib.waterPercentage
+                measurement.muscle = lib.muscleMassPercentage
+                measurement.visceralFat = lib.visceralFat
+                measurement.bone = lib.boneMassKg
+                measurement.lbm = lib.fatFreeMassKg
+                measurement.bmr = lib.basalMetabolicRate
+            }
         }
 
         measurementPublished = true
