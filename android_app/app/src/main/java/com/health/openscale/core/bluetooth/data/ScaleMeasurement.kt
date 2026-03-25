@@ -28,11 +28,17 @@ data class ScaleMeasurement(
     var dateTime: Date? = null,
     var weight: Float = 0.0f,    // must be in kg
     var fat: Float = 0.0f,   // must be in percentage
+    var subcutaneousFat: Float = 0.0f, // must be in percentage
     var water: Float = 0.0f, // must be in percentage
     var muscle: Float = 0.0f, // must be in percentage
+    var skeletalMuscle: Float = 0.0f, // must be in percentage
+    var protein: Float = 0.0f, // must be in percentage
     var visceralFat: Float = 0.0f, // must be in percentage
     var bone: Float = 0.0f,  // must be in kg
     var lbm : Float = 0.0f, // must be in kg
+    var desirableWeight: Float = 0.0f, // must be in kg
+    var bodyAge: Float = 0.0f,
+    var bodyScore: Float = 0.0f,
     var bmr: Float = 0.0f,       // Basal Metabolic Rate in kcal
     var heartRate: Int = 0, // must be bpm
     var impedance: Double = 0.0, // Ohms
@@ -45,11 +51,17 @@ data class ScaleMeasurement(
     fun mergeWith(other: ScaleMeasurement) = apply {
         if (other.weight > 0f && this.weight <= 0f) this.weight = other.weight
         if (other.fat > 0f && this.fat <= 0f) this.fat = other.fat
+        if (other.subcutaneousFat > 0f && this.subcutaneousFat <= 0f) this.subcutaneousFat = other.subcutaneousFat
         if (other.water > 0f && this.water <= 0f) this.water = other.water
         if (other.muscle > 0f && this.muscle <= 0f) this.muscle = other.muscle
+        if (other.skeletalMuscle > 0f && this.skeletalMuscle <= 0f) this.skeletalMuscle = other.skeletalMuscle
+        if (other.protein > 0f && this.protein <= 0f) this.protein = other.protein
         if (other.visceralFat > 0f && this.visceralFat <= 0f) this.visceralFat = other.visceralFat
         if (other.bone > 0f && this.bone <= 0f) this.bone = other.bone
         if (other.lbm > 0f && this.lbm <= 0f) this.lbm = other.lbm
+        if (other.desirableWeight > 0f && this.desirableWeight <= 0f) this.desirableWeight = other.desirableWeight
+        if (other.bodyAge > 0f && this.bodyAge <= 0f) this.bodyAge = other.bodyAge
+        if (other.bodyScore > 0f && this.bodyScore <= 0f) this.bodyScore = other.bodyScore
         if (other.bmr > 0f && this.bmr <= 0f) this.bmr = other.bmr
         if (other.heartRate > 0f && this.heartRate <= 0f) this.heartRate = other.heartRate
         if (other.impedance > 0.0 && this.impedance <= 0.0) this.impedance = other.impedance
@@ -62,4 +74,3 @@ data class ScaleMeasurement(
         if (this.dateTime == null && other.dateTime != null) this.dateTime = other.dateTime
     }
 }
-

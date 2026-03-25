@@ -225,11 +225,17 @@ class HBBodyFatHandler : ScaleDeviceHandler() {
             )
             if (lib.isBodyCompositionSupported) {
                 measurement.fat = lib.fatPercentage
+                measurement.subcutaneousFat = lib.subcutaneousFatPercentage
                 measurement.water = lib.waterPercentage
                 measurement.muscle = lib.muscleMassPercentage
+                measurement.skeletalMuscle = lib.skeletalMusclePercentage
+                measurement.protein = lib.proteinPercentage
                 measurement.visceralFat = lib.visceralFat
                 measurement.bone = lib.boneMassKg
                 measurement.lbm = lib.fatFreeMassKg
+                measurement.desirableWeight = lib.desirableWeightKg
+                measurement.bodyAge = lib.bodyAge
+                measurement.bodyScore = lib.bodyScore
                 measurement.bmr = lib.basalMetabolicRate
             }
         }

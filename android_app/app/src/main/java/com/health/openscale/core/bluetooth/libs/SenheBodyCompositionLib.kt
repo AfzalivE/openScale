@@ -60,12 +60,19 @@ data class SenheBodyCompositionLib(
     val boneMassKg: Float by lazy { boneMassKgDouble.toFloat() }
     val muscleMassKg: Float by lazy { muscleMassKgDouble.toFloat() }
     val waterMassKg: Float by lazy { waterMassKgDouble.toFloat() }
+    val proteinMassKg: Float by lazy { proteinMassKgDouble.toFloat() }
+    val skeletalMuscleMassKg: Float by lazy { skeletalMuscleMassKgDouble.toFloat() }
     val fatMassKg: Float by lazy { fatMassKgDouble.toFloat() }
+    val subcutaneousFatMassKg: Float by lazy { subcutaneousFatMassKgDouble.toFloat() }
     val fatFreeMassKg: Float by lazy { fatFreeMassKgDouble.toFloat() }
+    val desirableWeightKg: Float by lazy { desirableWeightKgDouble.toFloat() }
 
     val fatPercentage: Float by lazy { percentageOf(fatMassKgDouble) }
+    val subcutaneousFatPercentage: Float by lazy { percentageOf(subcutaneousFatMassKgDouble) }
     val waterPercentage: Float by lazy { percentageOf(waterMassKgDouble) }
     val muscleMassPercentage: Float by lazy { percentageOf(muscleMassKgDouble) }
+    val skeletalMusclePercentage: Float by lazy { percentageOf(skeletalMuscleMassKgDouble) }
+    val proteinPercentage: Float by lazy { percentageOf(proteinMassKgDouble) }
 
     val visceralFat: Float by lazy {
         if (!isBodyCompositionSupported) {
@@ -92,6 +99,60 @@ data class SenheBodyCompositionLib(
                 ((muscleMassKgDouble * profile.basalMetabolicRateFactor) + 370.0) /
                     profile.basalMetabolicRateDivisor
                 ).roundToInt().toFloat()
+        }
+    }
+
+    val bodyAge: Float by lazy {
+        if (!isBodyCompositionSupported) {
+            0f
+        } else {
+            val fatRatio = bodyFatRatioDouble
+            var estimate = age.toDouble() + when {
+                fatRatio < 0.25 -> ((fatRatio * 100.0) - 25.0) / 2.05
+                fatRatio < 0.26 || fatRatio > 0.32 -> ((fatRatio * 100.0) - 25.0) / 4.1
+                else -> ((fatRatio * 100.0) - 25.0) / 3.2
+            } + ((profile.bodyAgeReferenceBmr - basalMetabolicRate.toDouble()) / 390.0)
+
+            estimate /= profile.bodyAgeDivisor
+
+            val distance = kotlin.math.abs(estimate - age.toDouble())
+            if (distance >= 3.0) {
+                val adjustment = ((distance - 3.0) * 5.0) / 10.0
+                estimate += if (estimate <= age.toDouble()) adjustment else -adjustment
+            }
+
+            val clamped = clamp(estimate, 6.0, 99.0)
+            if (profile.bodyAgeRoundsToNearest) clamped.roundToInt().toFloat() else clamped.toLong().toFloat()
+        }
+    }
+
+    val bodyScore: Float by lazy {
+        if (!isBodyCompositionSupported) {
+            0f
+        } else {
+            val bmiComponent = if (bodyMassIndexDouble >= profile.bodyScoreReferenceBmi) {
+                (profile.bodyScoreReferenceBmi - bodyMassIndexDouble) * profile.bodyScoreHighBmiFactor
+            } else {
+                (profile.bodyScoreReferenceBmi - bodyMassIndexDouble) * profile.bodyScoreLowBmiFactor
+            }
+
+            var score = bmiComponent + 87.0
+            val bmrDelta = profile.bodyScoreReferenceBmr - basalMetabolicRate.toDouble()
+            val bmrFactor =
+                if (basalMetabolicRate.toDouble() >= profile.bodyScoreReferenceBmr) {
+                    profile.bodyScoreHighBmrFactor
+                } else {
+                    profile.bodyScoreLowBmrFactor
+                }
+
+            score = (score * 0.95) + ((bmrDelta * bmrFactor) + 100.0) * profile.bodyScoreBlendFactor
+            if (score < 0.0) {
+                score = 0.0
+            }
+            if (score > 100.0) {
+                score = if (profile.bodyScoreOverflowZero) 0.0 else 100.0
+            }
+            score.roundToInt().toFloat()
         }
     }
 
@@ -168,11 +229,59 @@ data class SenheBodyCompositionLib(
         }
     }
 
+    private val proteinMassKgDouble: Double by lazy {
+        if (!isBodyCompositionSupported) {
+            0.0
+        } else {
+            muscleMassKgDouble - waterMassKgDouble
+        }
+    }
+
+    private val skeletalMuscleMassKgDouble: Double by lazy {
+        if (!isBodyCompositionSupported) {
+            0.0
+        } else {
+            muscleMassKgDouble * profile.skeletalMuscleFactor
+        }
+    }
+
+    private val subcutaneousFatMassKgDouble: Double by lazy {
+        if (!isBodyCompositionSupported) {
+            0.0
+        } else {
+            fatMassKgDouble * 0.67
+        }
+    }
+
     private val fatFreeMassKgDouble: Double by lazy {
         if (!isBodyCompositionSupported) {
             0.0
         } else {
             weight - fatMassKgDouble
+        }
+    }
+
+    private val desirableWeightKgDouble: Double by lazy {
+        if (!isBodyCompositionSupported) {
+            0.0
+        } else {
+            (height - profile.desirableWeightHeightOffset) * profile.desirableWeightFactor
+        }
+    }
+
+    private val bodyFatRatioDouble: Double by lazy {
+        if (!isBodyCompositionSupported || weight <= 0.0) {
+            0.0
+        } else {
+            fatMassKgDouble / weight
+        }
+    }
+
+    private val bodyMassIndexDouble: Double by lazy {
+        if (!isBodyCompositionSupported || height <= 0.0) {
+            0.0
+        } else {
+            weight / ((height / 100.0) * (height / 100.0))
         }
     }
 
@@ -212,6 +321,20 @@ data class SenheBodyCompositionLib(
         val visceralWeightFactor: Double,
         val visceralOffset: Double,
         val visceralDivisor: Double,
+        val skeletalMuscleFactor: Double,
+        val desirableWeightHeightOffset: Double,
+        val desirableWeightFactor: Double,
+        val bodyAgeReferenceBmr: Double,
+        val bodyAgeDivisor: Double,
+        val bodyAgeRoundsToNearest: Boolean,
+        val bodyScoreReferenceBmi: Double,
+        val bodyScoreHighBmiFactor: Double,
+        val bodyScoreLowBmiFactor: Double,
+        val bodyScoreReferenceBmr: Double,
+        val bodyScoreHighBmrFactor: Double,
+        val bodyScoreLowBmrFactor: Double,
+        val bodyScoreBlendFactor: Double,
+        val bodyScoreOverflowZero: Boolean,
     ) {
         companion object {
             fun forUser(gender: GenderType, activityLevel: ActivityLevel): Profile {
@@ -241,7 +364,21 @@ data class SenheBodyCompositionLib(
                         visceralHeightSquaredFactor = -0.0012,
                         visceralWeightFactor = 0.4758,
                         visceralOffset = 5.6141,
-                        visceralDivisor = 1.0
+                        visceralDivisor = 1.0,
+                        skeletalMuscleFactor = 0.595,
+                        desirableWeightHeightOffset = 80.0,
+                        desirableWeightFactor = 0.7,
+                        bodyAgeReferenceBmr = 1500.0,
+                        bodyAgeDivisor = 1.0,
+                        bodyAgeRoundsToNearest = false,
+                        bodyScoreReferenceBmi = 21.5,
+                        bodyScoreHighBmiFactor = 3.3,
+                        bodyScoreLowBmiFactor = -8.3,
+                        bodyScoreReferenceBmr = 1500.0,
+                        bodyScoreHighBmrFactor = 0.1,
+                        bodyScoreLowBmrFactor = -0.11,
+                        bodyScoreBlendFactor = 0.1,
+                        bodyScoreOverflowZero = false
                     )
 
                     gender == GenderType.MALE -> Profile(
@@ -268,7 +405,21 @@ data class SenheBodyCompositionLib(
                         visceralHeightSquaredFactor = -0.0012,
                         visceralWeightFactor = 0.4758,
                         visceralOffset = 5.6141,
-                        visceralDivisor = 1.18
+                        visceralDivisor = 1.18,
+                        skeletalMuscleFactor = 0.595,
+                        desirableWeightHeightOffset = 80.0,
+                        desirableWeightFactor = 0.7,
+                        bodyAgeReferenceBmr = 1500.0,
+                        bodyAgeDivisor = 1.27,
+                        bodyAgeRoundsToNearest = false,
+                        bodyScoreReferenceBmi = 21.5,
+                        bodyScoreHighBmiFactor = 3.3,
+                        bodyScoreLowBmiFactor = -8.3,
+                        bodyScoreReferenceBmr = 1500.0,
+                        bodyScoreHighBmrFactor = 0.1,
+                        bodyScoreLowBmrFactor = -0.11,
+                        bodyScoreBlendFactor = 0.1,
+                        bodyScoreOverflowZero = false
                     )
 
                     gender == GenderType.FEMALE && !athlete -> Profile(
@@ -295,7 +446,21 @@ data class SenheBodyCompositionLib(
                         visceralHeightSquaredFactor = -0.001,
                         visceralWeightFactor = 0.4111,
                         visceralOffset = 4.2008,
-                        visceralDivisor = 1.0
+                        visceralDivisor = 1.0,
+                        skeletalMuscleFactor = 0.575,
+                        desirableWeightHeightOffset = 70.0,
+                        desirableWeightFactor = 0.6,
+                        bodyAgeReferenceBmr = 1200.0,
+                        bodyAgeDivisor = 1.0,
+                        bodyAgeRoundsToNearest = true,
+                        bodyScoreReferenceBmi = 22.0,
+                        bodyScoreHighBmiFactor = 2.5,
+                        bodyScoreLowBmiFactor = -5.0,
+                        bodyScoreReferenceBmr = 1650.0,
+                        bodyScoreHighBmrFactor = 0.16,
+                        bodyScoreLowBmrFactor = -0.26,
+                        bodyScoreBlendFactor = 0.05,
+                        bodyScoreOverflowZero = true
                     )
 
                     else -> Profile(
@@ -322,7 +487,21 @@ data class SenheBodyCompositionLib(
                         visceralHeightSquaredFactor = -0.001,
                         visceralWeightFactor = 0.4111,
                         visceralOffset = 4.2008,
-                        visceralDivisor = 1.087
+                        visceralDivisor = 1.087,
+                        skeletalMuscleFactor = 0.575,
+                        desirableWeightHeightOffset = 70.0,
+                        desirableWeightFactor = 0.6,
+                        bodyAgeReferenceBmr = 1200.0,
+                        bodyAgeDivisor = 1.099,
+                        bodyAgeRoundsToNearest = true,
+                        bodyScoreReferenceBmi = 22.0,
+                        bodyScoreHighBmiFactor = 2.5,
+                        bodyScoreLowBmiFactor = -5.0,
+                        bodyScoreReferenceBmr = 1650.0,
+                        bodyScoreHighBmrFactor = 0.16,
+                        bodyScoreLowBmrFactor = -0.26,
+                        bodyScoreBlendFactor = 0.05,
+                        bodyScoreOverflowZero = true
                     )
                 }
             }

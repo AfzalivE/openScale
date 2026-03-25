@@ -478,11 +478,17 @@ class BleConnector(
             val rawUnitByKey: Map<MeasurementTypeKey, UnitType> = mapOf(
                 MeasurementTypeKey.WEIGHT       to UnitType.KG,
                 MeasurementTypeKey.BODY_FAT     to UnitType.PERCENT,
+                MeasurementTypeKey.SUBCUTANEOUS_FAT to UnitType.PERCENT,
                 MeasurementTypeKey.WATER        to UnitType.PERCENT,
                 MeasurementTypeKey.MUSCLE       to UnitType.PERCENT,
+                MeasurementTypeKey.SKELETAL_MUSCLE to UnitType.PERCENT,
+                MeasurementTypeKey.PROTEIN      to UnitType.PERCENT,
                 MeasurementTypeKey.VISCERAL_FAT to UnitType.PERCENT,
                 MeasurementTypeKey.BONE         to UnitType.KG,
                 MeasurementTypeKey.LBM          to UnitType.KG,
+                MeasurementTypeKey.DESIRABLE_WEIGHT to UnitType.KG,
+                MeasurementTypeKey.BODY_AGE     to UnitType.NONE,
+                MeasurementTypeKey.BODY_SCORE   to UnitType.NONE,
                 MeasurementTypeKey.HEART_RATE   to UnitType.BPM
             )
 
@@ -544,11 +550,17 @@ class BleConnector(
             // Collect all supported values from ScaleMeasurement, converting as needed.
             addConvertedIfValid(measurementData.weight,       MeasurementTypeKey.WEIGHT)
             addConvertedIfValid(measurementData.fat,          MeasurementTypeKey.BODY_FAT)
+            addConvertedIfValid(measurementData.subcutaneousFat, MeasurementTypeKey.SUBCUTANEOUS_FAT)
             addConvertedIfValid(measurementData.water,        MeasurementTypeKey.WATER)
             addConvertedIfValid(measurementData.muscle,       MeasurementTypeKey.MUSCLE)
+            addConvertedIfValid(measurementData.skeletalMuscle, MeasurementTypeKey.SKELETAL_MUSCLE)
+            addConvertedIfValid(measurementData.protein,      MeasurementTypeKey.PROTEIN)
             addConvertedIfValid(measurementData.visceralFat,  MeasurementTypeKey.VISCERAL_FAT)
             addConvertedIfValid(measurementData.bone,         MeasurementTypeKey.BONE)
             addConvertedIfValid(measurementData.lbm,          MeasurementTypeKey.LBM)
+            addConvertedIfValid(measurementData.desirableWeight, MeasurementTypeKey.DESIRABLE_WEIGHT)
+            addConvertedIfValid(measurementData.bodyAge,      MeasurementTypeKey.BODY_AGE)
+            addConvertedIfValid(measurementData.bodyScore,    MeasurementTypeKey.BODY_SCORE)
             addConvertedIfValid(measurementData.heartRate, MeasurementTypeKey.HEART_RATE)
 
             if (values.isEmpty()) {
