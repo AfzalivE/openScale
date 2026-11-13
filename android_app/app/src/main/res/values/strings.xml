@@ -162,9 +162,11 @@
     <string name="measurement_type_weight">Weight</string>
     <string name="measurement_type_bmi">BMI</string>
     <string name="measurement_type_body_fat">Body Fat</string>
+    <string name="measurement_type_subcutaneous_fat">Subcutaneous Fat</string>
     <string name="measurement_type_water">Water</string>
     <string name="measurement_type_muscle">Muscle</string>
     <string name="measurement_type_lbm">LBM</string>
+    <string name="measurement_type_desirable_weight">Desirable Weight</string>
     <string name="measurement_type_bone">Bone</string>
     <string name="measurement_type_waist">Waist</string>
     <string name="measurement_type_whr">WHR</string>
@@ -180,6 +182,7 @@
     <string name="measurement_type_caliper3">Caliper 3</string>
     <string name="measurement_type_fat_caliper">Fat Caliper</string>
     <string name="measurement_type_bmr">BMR</string>
+    <string name="measurement_type_body_score">Body Score</string>
     <string name="measurement_type_heart_rate">Heart Rate</string>
     <string name="measurement_type_impedance">Impedance (high)</string>
     <string name="measurement_type_impedance_low">Impedance (low)</string>

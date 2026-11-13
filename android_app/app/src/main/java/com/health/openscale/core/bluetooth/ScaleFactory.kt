@@ -47,6 +47,7 @@ import com.health.openscale.core.bluetooth.scales.EtekcityESF551Handler
 import com.health.openscale.core.bluetooth.scales.EtekcityFit8SHandler
 import com.health.openscale.core.bluetooth.scales.GattScaleAdapter
 import com.health.openscale.core.bluetooth.scales.HesleyHandler
+import com.health.openscale.core.bluetooth.scales.HBBodyFatHandler
 import com.health.openscale.core.bluetooth.scales.HoffenBbs8107Handler
 import com.health.openscale.core.bluetooth.scales.HuaweiAhCh100Handler
 import com.health.openscale.core.bluetooth.scales.HuaweiCH100SHandler
@@ -191,6 +192,7 @@ class ScaleFactory @Inject constructor(
             ::RelaxmedicHandler,
             ::RobiS9Handler,
             ::VitafitVT701Handler,
+            ::HBBodyFatHandler,
             ::EEBBLHandler,
             ::FitTrackDaraHandler,
             ::DrTrustSSW532Handler,

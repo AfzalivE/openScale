@@ -88,6 +88,7 @@ import com.health.openscale.core.bluetooth.scales.SoehnleHandler
 import com.health.openscale.core.bluetooth.scales.StandardBeurerSanitasHandler
 import com.health.openscale.core.bluetooth.scales.TaylorBIAHandler
 import com.health.openscale.core.bluetooth.scales.TrisaBodyAnalyzeHandler
+import com.health.openscale.core.bluetooth.scales.HBBodyFatHandler
 import com.health.openscale.core.bluetooth.scales.VitafitVT701Handler
 import com.health.openscale.core.bluetooth.scales.WeightGurusA3Handler
 import com.health.openscale.core.bluetooth.scales.WyzeScaleXHandler
@@ -284,6 +285,7 @@ object ScaleCatalog {
         device("relaxmedic") claimedBy RelaxmedicHandler::class.java,
         device("robi") claimedBy RobiS9Handler::class.java,
         device("Vitafit VT701") claimedBy VitafitVT701Handler::class.java,
+        device("HB Body Fat") claimedBy HBBodyFatHandler::class.java,
         device("EEBBL") claimedBy EEBBLHandler::class.java,
         device("FITTRACK Dara") claimedBy FitTrackDaraHandler::class.java,
         device("SSW532", SERVICE_FFB0) claimedBy DrTrustSSW532Handler::class.java,
